@@ -62,6 +62,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.22.1" date="2026-12-10">
+      <description>
+        <p>Bluetooth's file and message service no longer crashes when
+        the computer restarts.</p>
+      </description>
+    </release>
     <release version="0.22.0" date="2026-10-30">
       <description>
         <p>Notifications from iPhone apps come back without disconnecting

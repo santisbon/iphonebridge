@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.22.1] — 2026-12-10
+
+### Fixed
+- **obexd crashed at every reboot, leaving `obex.service` failed.**
+  Bluetooth stopped while the daemon still held its message, contacts
+  and cover-art sessions open, and obexd aborted when the iPhone's link
+  dropped under them. The daemon now holds a shutdown delay lock from
+  logind and closes those sessions when a shutdown starts, before
+  Bluetooth stops.
+
 ## [0.22.0] — 2026-10-30
 
 ### Changed
