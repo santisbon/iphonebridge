@@ -59,6 +59,9 @@ profile iphonebridge /usr/libexec/iphonebridge/iphonebridge-daemon {
   # Starts the one root unit that sets the adapter's class; polkit allows no other unit.
   dbus send bus=system path=/org/freedesktop/systemd1 interface=org.freedesktop.systemd1.Manager
        member=StartUnit,
+  # A shutdown delay lock, so the OBEX sessions close before Bluetooth stops.
+  dbus send bus=system path=/org/freedesktop/login1 interface=org.freedesktop.login1.Manager
+       member=Inhibit,
   dbus receive bus=system,
 
   # obexd: the message (MAP) and contacts (PBAP) sessions and their transfers.

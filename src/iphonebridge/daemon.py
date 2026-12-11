@@ -55,6 +55,7 @@ from iphonebridge.media.client import MediaManager
 from iphonebridge.obex.map_events import MapEventListener
 from iphonebridge.obex.sessions import SessionError, SessionManager
 from iphonebridge.phone import BatteryAlarm, PhoneMonitor
+from iphonebridge.shutdown import ShutdownGuard
 from iphonebridge.sinks import Sink
 from iphonebridge.sinks.clipboard import ClipboardSink
 from iphonebridge.sinks.jsonl import JsonlSink
@@ -208,12 +209,19 @@ class Daemon:
         self._bus_name = None
         self._dbus_service: MessagesService | None = None
         self._post_sessions_done = False
+        self._shutdown_guard: ShutdownGuard | None = None
+        self._stopped = False
 
     # ---- lifecycle -------------------------------------------------------
 
     def start(self) -> None:
         log.info("=== iphonebridge starting ===")
         config.ensure_dirs()
+
+        # Close the OBEX sessions before a reboot stops Bluetooth, or obexd
+        # aborts when the link drops under them (see shutdown.py).
+        self._shutdown_guard = ShutdownGuard(self.stop)
+        self._shutdown_guard.start()
 
         # Versions up to 0.18.2 logged every per-app notification N^2
         # times after N BLE reconnections (see drop_duplicate_ancs). The
@@ -514,6 +522,10 @@ class Daemon:
         return True
 
     def stop(self) -> None:
+        # Runs at PrepareForShutdown and again from run()'s finally.
+        if self._stopped:
+            return
+        self._stopped = True
         log.info("=== iphonebridge stopping ===")
         for tid_attr in ("_contacts_refresh_id", "_session_retry_id",
                          "_session_health_id"):
@@ -538,6 +550,8 @@ class Daemon:
             self.phone.stop()
         self.sessions.close_all()
         bluez_setup.unregister_advert()
+        if self._shutdown_guard is not None:
+            self._shutdown_guard.stop()
         main_loop.quit()
 
     def run(self) -> None:

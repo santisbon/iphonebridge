@@ -50,7 +50,10 @@ over reaches only what the profile allows.
   (`:1.42`), not its well-known name, so the profile's rules match object
   paths and interfaces: BlueZ under `/org/bluez`, oFono's modems under
   `/hfp/org/bluez`, obexd under `/org/bluez/obex`, notifications, and the
-  daemon's own `/me/santisbon/iphonebridge`. On the session bus, the one
+  daemon's own `/me/santisbon/iphonebridge`. On the system bus, the one
+  logind call allowed is `Inhibit`, for the delay lock that lets the
+  daemon close its OBEX sessions before a shutdown stops Bluetooth
+  (`src/iphonebridge/shutdown.py`). On the session bus, the one
   systemd call allowed is `RestartUnit`, for obexd; systemd's private
   socket is denied, because it reaches systemd's whole API without passing
   through the D-Bus rules.
